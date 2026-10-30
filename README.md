@@ -7,7 +7,7 @@ Description: It includes information such as gender, age, smoking, yellow finger
 Selected period: 2022.
 
 Purpose: To provide cleaned and numerically encoded data for training, testing and evaluating machine-learning models for lung disease detection.
- https://www.kaggle.com/datasets/jillanisofttech/lung-cancer-detection
+https://huggingface.co/datasets/Madesh99/lung-cancer-segmentation-vision
 
 Data Set 2: HEALTHCARE DISEASE PREDICTION 
 Description: The dataset provides structured patient-level information that can be used to investigate relationships between personal characteristics, lifestyle behaviour and symptoms associated with lung cancer. The variables include demographic information such as age and gender, together with several health and lifestyle indicators.
