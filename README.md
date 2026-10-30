@@ -11,4 +11,5 @@ Dataset information page: https://www.kaggle.com/datasets/jillanisofttech/lung-c
 
 Data Set 2: HEALTHCARE DISEASE PREDICTION 
 Description: The dataset provides structured patient-level information that can be used to investigate relationships between personal characteristics, lifestyle behaviour and symptoms associated with lung cancer. The variables include demographic information such as age and gender, together with several health and lifestyle indicators.
+
  Data set: https://www.kaggle.com/datasets/rafi003/healthcare-disease-prediction-dataset
