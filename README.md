@@ -5,8 +5,6 @@ The project aims to develop a machine learning system for lung disease detection
 Dataset 1: LUNG CANCER DETECTION
 Description: It includes information such as gender, age, smoking, yellow fingers, anxiety, peer pressure, chronic disease, fatigue, allergy, wheezing, alcohol consumption, coughing, shortness of breath, swallowing difficulty and chest pain. The target variable is LUNG_CANCER, which indicates whether the patient has a positive or negative lung cancer classification.
 Selected period: 2022.
-
-Purpose: To provide cleaned and numerically encoded data for training, testing and evaluating machine-learning models for lung disease detection.
 https://huggingface.co/datasets/Madesh99/lung-cancer-segmentation-vision
 
 Data Set 2: HEALTHCARE DISEASE PREDICTION 
