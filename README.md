@@ -10,4 +10,4 @@ https://huggingface.co/datasets/Madesh99/lung-cancer-segmentation-vision
 Data Set 2: HEALTHCARE DISEASE PREDICTION 
 Description: The dataset provides structured patient-level information that can be used to investigate relationships between personal characteristics, lifestyle behaviour and symptoms associated with lung cancer. The variables include demographic information such as age and gender, together with several health and lifestyle indicators.
 Purpose: The dataset will be used to examine relationships between patient characteristics, lifestyle factors and reported symptoms, and to develop machine-learning classification models for lung disease detection.
-https://www.kaggle.com/datasets/rafi003/healthcare-disease-prediction-dataset
+https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset?utm_source=chatgpt.com
