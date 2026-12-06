@@ -1,13 +1,19 @@
-# lung-cancer-disease-detection 
+# Lung Cancer Disease Detection
 
-The project aims to develop a machine learning system for lung disease detection using patient health and survey data. The dataset contains information about patients' age, lifestyle factors and symptoms related to lung disease.The project will involve data preprocessing, exploratory data analysis and classification using machine learning algorithms such as Logistic Regression, Random Forest and Support Vector Machine (SVM). The models will be evaluated using accuracy, precision, recall and F1-score.The main objective is to identify the most suitable machine learning model for detecting lung disease from the available patient data.
+## About the Project
 
-Dataset 1: LUNG CANCER DETECTION
-Description: It includes information such as gender, age, smoking, yellow fingers, anxiety, peer pressure, chronic disease, fatigue, allergy, wheezing, alcohol consumption, coughing, shortness of breath, swallowing difficulty and chest pain. The target variable is LUNG_CANCER, which indicates whether the patient has a positive or negative lung cancer classification.
-Selected period: 2022.
-https://huggingface.co/datasets/Madesh99/lung-cancer-segmentation-vision
+This project develops a machine learning system for detecting lung disease from patient health and survey data. The data covers patients' age, lifestyle factors and symptoms related to lung disease. The work includes data preprocessing, exploratory data analysis (EDA) and classification with three machine learning algorithms: **Logistic Regression**, **Random Forest** and **Support Vector Machine (SVM)**. Each model is evaluated using **accuracy**, **precision**, **recall** and **F1-score**. The main objective is to identify the most suitable machine learning model for detecting lung disease from the available patient data.
 
-Data Set 2: HEALTHCARE DISEASE PREDICTION 
-Description: The dataset provides structured patient-level information that can be used to investigate relationships between personal characteristics, lifestyle behaviour and symptoms associated with lung cancer. The variables include demographic information such as age and gender, together with several health and lifestyle indicators.
-Purpose: The dataset will be used to examine relationships between patient characteristics, lifestyle factors and reported symptoms, and to develop machine-learning classification models for lung disease detection.
-https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset?utm_source=chatgpt.com
+## Datasets
+
+### Dataset 1: Lung Cancer Detection
+
+This dataset contains patient records from 2022, covering demographic details, lifestyle habits and symptoms linked to lung cancer. It includes gender, age, smoking, yellow fingers, anxiety, peer pressure, chronic disease, fatigue, allergy, wheezing, alcohol consumption, coughing, shortness of breath, swallowing difficulty and chest pain. The target variable, `LUNG_CANCER`, shows whether a patient has a positive or negative lung cancer classification. It is the main dataset used to train and compare the classification models.
+
+🔗 **Link:** https://huggingface.co/datasets/Madesh99/lung-cancer-segmentation-vision
+
+### Dataset 2: Healthcare Disease Prediction
+
+This dataset provides structured patient-level information for studying how personal characteristics, lifestyle behaviour and symptoms relate to lung cancer. Its variables include demographic information such as age and gender, together with several health and lifestyle indicators. It will be used to examine the relationships between patient characteristics, lifestyle factors and reported symptoms. It will also support the development of machine learning classification models for lung disease detection.
+
+🔗 **Link:** https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset
