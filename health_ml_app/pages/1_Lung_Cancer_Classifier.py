@@ -6,7 +6,8 @@ from core.lung.predict import ImageValidationError, combine, load_models, pick_d
 from core.ui import LUNG_DIR, disclaimer_banner, page_setup, pct, result_footer, verdict_box
 
 page_setup("Lung cancer classifier", "🫁")
-
+from core.model_store import ensure_models_or_warn
+ensure_models_or_warn()
 
 @st.cache_resource(show_spinner="Loading the lung cancer models…")
 def get_models(variant: str):
