@@ -6,7 +6,8 @@ from core.diabetes.features import ALL_QUESTIONS, BMI_MODES, SECTIONS, UNKNOWN, 
 from core.ui import DIABETES_DIR, disclaimer_banner, page_setup, pct, result_footer, verdict_box
 
 page_setup("Diabetes predictor", "🩸")
-
+from core.model_store import ensure_models_or_warn
+ensure_models_or_warn()
 
 @st.cache_resource(show_spinner="Preparing the diabetes models… (TabPFN can take a minute the first time)")
 def get_predictor():
