@@ -1,0 +1,12 @@
+# Python 3.10 – 3.13 (TabPFN needs >= 3.10)
+streamlit>=1.46
+torch>=2.2
+torchvision>=0.17
+numpy>=1.24
+pandas>=2.0
+pillow>=10.0
+scikit-learn>=1.3        # export the diabetes models and run the app with the SAME version
+imbalanced-learn>=0.12   # SMOTENC, used by the export script
+joblib>=1.3
+tabpfn>=2.1              # must provide tabpfn.constants.ModelVersion (the API the notebook used)
+pytest>=8                # only for running tests/
