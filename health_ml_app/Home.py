@@ -9,7 +9,8 @@ from core.lung.config import LUNG_MODELS
 from core.ui import DIABETES_DIR, LUNG_DIR, disclaimer_banner, page_setup
 
 page_setup("Home", "🩺")
-
+from core.model_store import ensure_models_or_warn
+ensure_models_or_warn()
 st.title("🩺 Health ML Estimator")
 st.caption("A student team project: two machine-learning features, three models each.")
 disclaimer_banner()
