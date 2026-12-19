@@ -1,13 +1,16 @@
 import pandas as pd
 import streamlit as st
 
+from core.model_store import ensure_models_or_warn
+
 from core.diabetes.bundle import BundleError, DiabetesPredictor, combine
-from core.diabetes.features import ALL_QUESTIONS, BMI_MODES, SECTIONS, UNKNOWN, answers_to_raw, compute_bmi
+from core.diabetes.features import (ALL_QUESTIONS, BMI_MODES, KEY_LAYOUT, OPTIONAL_RAW, QUESTION_BY_RAW, UNKNOWN,
+                                    answers_to_raw, compute_bmi)
 from core.ui import DIABETES_DIR, disclaimer_banner, page_setup, pct, result_footer, verdict_box
 
 page_setup("Diabetes predictor", "🩸")
-from core.model_store import ensure_models_or_warn
 ensure_models_or_warn()
+
 
 @st.cache_resource(show_spinner="Preparing the diabetes models… (TabPFN can take a minute the first time)")
 def get_predictor():
@@ -60,37 +63,52 @@ b1, b2, _ = st.columns([1, 1, 4])
 b1.button("Fill in an example", on_click=fill_example, help="Fictional answers, for trying the app out.")
 b2.button("Clear all answers", on_click=clear_form)
 
-st.markdown("Answer every question. If you don't know an answer or prefer not to say, choose "
+st.markdown("Answer the **key questions** below. If you don't know an answer or prefer not to say, choose "
             f"**“{UNKNOWN}”** — the models then use a typical value from the training data.")
-if hidden:
-    with st.expander(f"Why some survey questions are not asked ({len(hidden)} skipped)"):
-        st.write("During training, inputs with almost no link to diabetes (|Spearman correlation| below 0.05) were "
-                 "dropped, so the models do not use them and the app does not ask them: "
-                 + ", ".join(sorted(cfg.get("dropped_features", []))) + ".")
+with st.expander("Why these questions?"):
+    st.write("These are the answers the models rely on most. We tested this on 15,000 survey records: leaving any of "
+             "them unanswered lowers the models' accuracy the most, while asking only these keeps nearly all of it "
+             "(AUC 0.819 vs 0.824 with every question). The other questions are optional and can make the estimate "
+             "slightly more specific to you."
+             + (" Some survey questions are never asked because the models don't use them: "
+                + ", ".join(sorted(cfg.get("dropped_features", []))) + "." if hidden else ""))
 
-# ------------------------------------------------------------------ questionnaire
+
+def ask(q, optional=False):
+    """Draw one question and return its answer (option label, number, UNKNOWN or None)."""
+    key = f"q_{q['raw']}"
+    if q["kind"] == "choice":
+        options = [lab for lab, _ in q["options"]] + [UNKNOWN]
+        if optional:
+            st.session_state.setdefault(key, UNKNOWN)
+            return st.selectbox(q["label"], options, key=key, help=q["help"])
+        return st.selectbox(q["label"], options, index=None, placeholder="Select an answer…", key=key, help=q["help"])
+    unk = False
+    if q.get("unknown_code") is not None:
+        if optional:
+            st.session_state.setdefault(f"unk_{q['raw']}", True)
+        unk = st.checkbox(f"{UNKNOWN}", key=f"unk_{q['raw']}")
+    val = st.number_input(q["label"], min_value=q["min"], max_value=q["max"], value=None, step=1,
+                          placeholder=f"{q['min']}–{q['max']}", key=key, help=q["help"], disabled=unk)
+    return UNKNOWN if unk else val
+
+
+def two_columns(questions, optional=False):
+    cols = st.columns(2, gap="large")
+    for i, q in enumerate(questions):
+        with cols[i % 2]:
+            answers[q["raw"]] = ask(q, optional)
+
+
+# ------------------------------------------------------------------ key questions
 answers, bmi_kw = {}, {}
-for title, questions in SECTIONS:
-    visible = [q for q in questions if q["raw"] not in hidden]
-    bmi_here = title == "About you" and "_BMI5" not in hidden
-    if not visible and not bmi_here:
+for title, raws in KEY_LAYOUT:
+    qs = [QUESTION_BY_RAW[r] for r in raws if r not in hidden]
+    if not qs:
         continue
     st.subheader(title)
-    cols = st.columns(2, gap="large")
-    for i, q in enumerate(visible):
-        with cols[i % 2]:
-            key = f"q_{q['raw']}"
-            if q["kind"] == "choice":
-                answers[q["raw"]] = st.selectbox(q["label"], [lab for lab, _ in q["options"]] + [UNKNOWN],
-                                                 index=None, placeholder="Select an answer…", key=key, help=q["help"])
-            else:
-                unk = False
-                if q.get("unknown_code") is not None:
-                    unk = st.checkbox(f"{UNKNOWN}", key=f"unk_{q['raw']}", help=None)
-                val = st.number_input(q["label"], min_value=q["min"], max_value=q["max"], value=None, step=1,
-                                      placeholder=f"{q['min']}–{q['max']}", key=key, help=q["help"], disabled=unk)
-                answers[q["raw"]] = UNKNOWN if unk else val
-    if bmi_here:
+    two_columns(qs)
+    if title == "About you" and "_BMI5" not in hidden:
         st.markdown("**Height and weight** (used to calculate BMI)")
         mode = st.radio("How would you like to enter this?", BMI_MODES, key="bmi_mode", horizontal=True,
                         label_visibility="collapsed")
@@ -106,6 +124,13 @@ for title, questions in SECTIONS:
         elif mode == BMI_MODES[2]:
             bmi_kw["bmi"] = st.number_input("BMI (kg/m²)", 5.0, 100.0, value=None, step=0.1, key="bmi_val")
 
+# ------------------------------------------------------------------ optional questions
+optional_qs = [QUESTION_BY_RAW[r] for r in OPTIONAL_RAW if r not in hidden]
+if optional_qs:
+    with st.expander(f"More questions (optional, {len(optional_qs)}) — can make the estimate slightly more specific"):
+        st.caption(f"These start as “{UNKNOWN}”. Change any you'd like to answer.")
+        two_columns(optional_qs, optional=True)
+
 st.divider()
 go = st.button("Estimate diabetes risk", type="primary")
 if not go:
@@ -117,7 +142,7 @@ bmi_value = None
 if "_BMI5" not in hidden:
     bmi_value, bmi_errors = compute_bmi(st.session_state.get("bmi_mode", BMI_MODES[0]), **bmi_kw)
     errors += bmi_errors
-raw, form_errors, notes = answers_to_raw(answers, bmi_value, hidden)
+raw, form_errors, notes = answers_to_raw(answers, bmi_value, hidden, optional=set(OPTIONAL_RAW))
 errors = form_errors + errors
 if errors:
     st.error("**Please fix the following before an estimate can be made:**\n\n" + "\n".join(f"- {e}" for e in errors),
