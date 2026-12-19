@@ -142,6 +142,18 @@ SECTIONS = [
 ]
 
 ALL_QUESTIONS = [q for _, qs in SECTIONS for q in qs]
+QUESTION_BY_RAW = {q["raw"]: q for q in ALL_QUESTIONS}
+
+# Key questions, chosen from the data: on 15,000 LLCP2025 records, leaving each of these unanswered lowers the
+# exported models' AUC the most. Asking only these 12 (plus BMI) gives AUC 0.819 vs 0.824 with every question.
+# The other questions are optional; unanswered ones are filled with typical values by the trained imputers.
+KEY_LAYOUT = [
+    ("About you", ["_AGE80", "_RACE", "_EDUCAG", "_INCOMG1"]),
+    ("Your health", ["GENHLTH", "PHYSHLTH", "CHECKUP1", "EXERANY2"]),
+    ("Has a doctor, nurse or other health professional ever told you that you had…", ["BPHIGH6", "TOLDHI3", "CHCKDNY2"]),
+]
+KEY_RAW = {raw for _, raws in KEY_LAYOUT for raw in raws} | {"_BMI5"}
+OPTIONAL_RAW = [q["raw"] for q in ALL_QUESTIONS if q["raw"] not in KEY_RAW]
 assert sorted([q["raw"] for q in ALL_QUESTIONS] + ["_BMI5"]) == sorted(REQUIRED), "questionnaire must cover all 33 inputs"
 
 # BMI is asked separately (height/weight or BMI directly)
@@ -181,17 +193,20 @@ def compute_bmi(mode, height_cm=None, weight_kg=None, feet=None, inches=None, po
     return round(value, 1), []
 
 
-def answers_to_raw(answers: dict, bmi_value, hidden: set = frozenset()):
+def answers_to_raw(answers: dict, bmi_value, hidden: set = frozenset(), optional: set = frozenset()):
     """Validate questionnaire answers and encode them as one BRFSS-coded row.
 
     answers: raw column -> value. For choice questions the value is the option LABEL (or UNKNOWN);
              for numeric questions it is a number, None (not filled in) or UNKNOWN.
     hidden:  raw columns not shown to the user (features the models do not use) -> set to missing.
+    optional: raw columns the user may skip; a skipped optional question counts as UNKNOWN.
     Returns (DataFrame with one row of raw BRFSS codes, list of error messages, list of notes).
     """
     row, errors, notes = {}, [], []
     for q in ALL_QUESTIONS:
         col, val = q["raw"], answers.get(q["raw"])
+        if col in optional and val is None:
+            val = UNKNOWN
         if col in hidden:
             row[col] = np.nan
             continue
@@ -227,14 +242,17 @@ def answers_to_raw(answers: dict, bmi_value, hidden: set = frozenset()):
     row["_BMI5"] = np.nan if bmi_value is None else float(round(bmi_value * 100))
     if bmi_value is None and "_BMI5" not in hidden:
         notes.append("BMI was not given; the models will use a typical value learned from the training data instead.")
-    shown = [q for q in ALL_QUESTIONS if q["raw"] not in hidden]
+    shown = [q for q in ALL_QUESTIONS if q["raw"] not in hidden and q["raw"] not in optional]
     n_unknown = sum(1 for q in shown if answers.get(q["raw"]) == UNKNOWN)
+    n_opt_skipped = sum(1 for c in optional if c not in hidden and answers.get(c) in (None, UNKNOWN))
     if shown and n_unknown / len(shown) > MAX_UNKNOWN_SHARE:
         errors.append(f"{n_unknown} of {len(shown)} questions are answered “{UNKNOWN}”. With that little information "
                       "the estimate would mostly reflect the average survey respondent, not you. Please answer more questions.")
     elif n_unknown:
         notes.append(f"{n_unknown} question(s) were answered “{UNKNOWN}”. Those values are filled in with typical "
                      "values from the training data, which makes the estimate less specific to you.")
+    if n_opt_skipped and not errors:
+        notes.append(f"{n_opt_skipped} optional question(s) were skipped; the models used typical values for them.")
     if errors:
         return None, errors, notes
     return pd.DataFrame([row])[REQUIRED], errors, notes

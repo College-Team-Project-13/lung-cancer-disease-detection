@@ -172,6 +172,11 @@ def make_tabpfn(n_estimators=4, softmax_temperature=0.9, device="cpu", fit_mode=
               device=device, random_state=SEED, ignore_pretraining_limits=(device == "cpu"))
     if fit_mode:
         kw["fit_mode"] = fit_mode
+    # Batch TabPFN's internal computations to keep memory low (same model and settings, so the same predictions,
+    # up to tiny rounding). On by default on CPU, where small servers such as Streamlit Cloud run out of memory.
+    # Set TABPFN_MEMORY_SAVING=0 to switch off.
+    saving = os.environ.get("TABPFN_MEMORY_SAVING", "1" if device == "cpu" else "auto")
+    kw["memory_saving_mode"] = {"1": True, "0": False}.get(saving, "auto")
     return TabPFNClassifier.create_default_for_version(ModelVersion.V2, **kw)
 
 
@@ -197,4 +202,9 @@ def fit_tabpfn_ensemble(Xf, yf, chunks, params, device="cpu", fit_mode=None, log
 
 
 def predict_tabpfn_ensemble(models, X_):
-    return np.mean([tabpfn_predict(m, X_) for m in models], axis=0)
+    import gc
+    out = []
+    for m in models:                      # one chunk at a time, freeing memory in between
+        out.append(tabpfn_predict(m, X_))
+        gc.collect()
+    return np.mean(out, axis=0)
