@@ -86,6 +86,16 @@ class DiabetesPredictor:
         z = np.load(self.dir / "tabpfn_context.npz")
         Xf, yf, cid = z["Xf"], z["yf"], z["chunk_id"]
         chunks = [np.where(cid == c)[0] for c in np.unique(cid)]
+        self.tabpfn_chunks_total = len(chunks)
+        # Optional speed setting for small servers: use only the first N context chunks (TABPFN_CHUNKS=N).
+        # Fewer chunks = faster estimates, but TabPFN then sees less training data than in the notebook.
+        try:
+            n_use = int(os.environ.get("TABPFN_CHUNKS", "0"))
+        except ValueError:
+            n_use = 0
+        if 0 < n_use < len(chunks):
+            chunks = chunks[:n_use]
+        self.tabpfn_chunks_used = len(chunks)
         fit_mode = os.environ.get("TABPFN_FIT_MODE") or None
         try:
             self.tabpfn = PL.fit_tabpfn_ensemble(Xf, yf, chunks, self.config["tabpfn_params"], self.device, fit_mode, log)
@@ -93,6 +103,11 @@ class DiabetesPredictor:
             raise BundleError(f"TabPFN could not be prepared ({type(e).__name__}: {e}). On first use TabPFN downloads "
                               "its pre-trained weights from Hugging Face, so internet access is needed once.")
         self.thresholds = self.config["thresholds"]
+        if self.tabpfn_chunks_used < self.tabpfn_chunks_total:
+            self.version_warnings.append(
+                f"Quick mode: TabPFN uses {self.tabpfn_chunks_used} of its {self.tabpfn_chunks_total} training-data "
+                "chunks to run faster on this server, so its estimates (and the hybrid's) can differ slightly from the "
+                "full models. The accuracy figures shown are for the full models.")
 
     @property
     def hidden_raw_columns(self) -> set:
