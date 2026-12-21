@@ -1,0 +1,41 @@
+TEAM 13 — PEER CODE REVIEW
+Reviewer: Saikiran (Team 10)
+Code review managers: Abhilash Thaduka and Karthik Pavan Ambati
+Week: 12   Date: 18/12/26
+Project: Lung cancer detection
+Repository: https://github.com/College-Team-Project-13/lung-cancer-disease-detection
+Cell numbers count all original notebook cells from 1, including Markdown. Paste comments on the matching changed code lines in GitHub.
+
+1. Overall quality
+Scope and functionality. The supplied 68-cell notebook compares a custom CNN, a pre-trained network and a hybrid model. Image verification, duplicate checks and class balancing are useful. Saved outputs show 1,930 usable images (305 in class 0, 1,625 in class 1). This review covers the supplied notebook and application screenshots, not a live deployment.
+
+Logic and readability. The notebook is divided into setup, EDA, cleaning, training and model comparison. Shared training helpers reduce repetition. The fixed Desktop dataset location and some dense one-line statements make setup and reading harder on another computer.
+
+Security and performance. The image check is a useful safeguard. Image caching can speed up training but may use more RAM as the dataset grows. The app screenshots show a local model path; a short status message would avoid exposing local directory details.
+
+Coding standards and evidence. The headings, comments, seeded experiments and clear metric tables are strengths. Use consistent model names and document dependencies and setup. A team-specific style guide and complete test suite were not available in the supplied files.
+
+2. Code comments and suggested actions
+
+1. Dataset setup (source cells 6 and 8). The configured path points to a personal Desktop folder. Use a relative or configurable path, and check both class folders before loading. The proposed notebook accepts temporary example folders and reports a missing folder clearly. Acceptance check: valid folders pass and a missing folder is reported.
+
+2. Patient independence (source cell 23). The two stratified row splits do not use patient IDs. If several images come from the same person, related slices may be shared between splits. Use verified patient identifiers and group-based splitting. On fictional data (60 patients), shared groups were 29/28/14 for train–validation, train–test and validation–test; the grouped example returned zero for all three. Real patient overlap is unverified. Acceptance check: disjoint patients, both classes and full coverage.
+
+3. Model selection (source cells 25 and 67). Class-weighted loss addresses imbalance and the final score table is useful. The final cell names a best model using test F1 and AUC; report this as descriptive, and choose the deployment model using validation scores before the final test. Recalculate scores after any split change.
+
+4. Application and resource use (source cell 27 and screenshots). Cache only when there is enough memory; compare RAM and runtime before increasing dataset size. Keep the educational-use notice, hide the local model folder and check the uploaded image type, size and decoding. The actual app code was not supplied, so these are proposed checks, not confirmed failures.
+
+5. Consistency and maintainability (source cells 54 and 56). The hybrid headings name different backbones. Keep the description aligned with the actual configuration, split long statements and record the tested package versions. Acceptance check: names and setup instructions agree with the notebook.
+
+3. Reflection and recommendation
+
+Review approach. I followed the modelling steps, compared the outputs and reviewed the app screenshots. Small example tests were used for the folder check and patient grouping to make the suggestions practical.
+
+Limitations. The CT images, verified patient manifest, application source and complete project plans were not supplied. No full training or live application test was performed. The synthetic outputs show the proposed code behaviour, not clinical performance.
+
+Improving the process. Use a pull request with the source cell reference, a short explanation, the proposed change and an acceptance check. After the author responds, run the modified notebook on the real data and confirm the test results.
+
+Recommendation. The project is a useful educational prototype. I suggest checking patient independence and portability before final model evaluation. Keep the other improvements as small follow-up tasks.
+
+GitHub review link: add the exact posted review or pull request URL.
+Review completion: obtain Team 13 Code Review Manager confirmation.
