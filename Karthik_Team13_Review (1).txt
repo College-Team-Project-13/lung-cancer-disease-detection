@@ -1,0 +1,41 @@
+TEAM 13 — PEER CODE REVIEW
+Reviewer: Karthik Pavan Ambati (Team 10)
+Code review managers: Abhilash Thaduka and Karthik Pavan Ambati
+Week: 12   Date: 18/12/26
+Project: Diabetes prediction
+Repository: https://github.com/College-Team-Project-13/lung-cancer-disease-detection
+Cell numbers count all original notebook cells from 1, including Markdown. Paste comments on the matching changed code lines in GitHub.
+
+1. Overall quality
+Scope and functionality. The supplied notebook compares a custom neural network, TabPFN and a hybrid model with five-fold cross-validation and a logistic-regression reference. The supplied CSV has 47,602 rows; the notebook target filter retains 47,197, including 7,044 positive labels. Imputation and class balancing are helpful for the imbalanced data.
+
+Logic and readability. The data preparation, fold building, models and score summaries have clear headings. Shared evaluation helpers reduce repetition. A separate threshold per fold and a compact error-count table would make evaluation easier to interpret.
+
+Security and performance. Checkpoints avoid repeated processing and the setup includes a faster testing mode. Only load trusted checkpoint files, since pickle loading can execute code. Refresh cached folds when the source data or configuration changes. The live app and its security controls were not tested.
+
+Coding standards and evidence. Functions, comments, clear plots and a comparison table are positive. Keep model names consistent, record tested package versions and document input requirements. No team-specific style guide or full automated test suite was supplied.
+
+2. Code comments and suggested actions
+
+1. Threshold selection (source cell 14). The register helper pools inner validation labels across folds to choose one F2 threshold. The documented split recipe was reconstructed using the supplied CSV: pooled inner indices intersect the outer indices 4,494, 4,465, 4,435, 4,380 and 4,426 times across the five folds. Each fold’s own inner/outer overlap is zero. Choose thresholds using matching inner validation data only. This audit checks row indices, not training results; fully nested tuning remains a separate improvement.
+
+2. Model error comparison (source cell 30). The score table is clear. Add specificity, false positives and false negatives to help compare the errors at the chosen threshold. The proposed helper worked on fictional probabilities and rejected a NaN input. Acceptance check: use the actual saved prediction arrays and report the revised aggregate metrics.
+
+3. Application input and output (screenshots). The example button and questionnaire are useful. Check missing, unsupported and out-of-range answers, and provide clear messages instead of silent prediction errors. Explain false positives and false negatives beside the performance results; preserve the educational-use notice. The app source was not available, so no actual input failure is claimed.
+
+4. Checkpoints and runtime (source cells 4 and 12). The checkpoint code uses pd.read_pickle. Only use locally generated or trusted files. Include the dataset version and settings in the cache identity, and rebuild after changes. Test the faster mode on example data before a full run. Measure training time rather than assuming a speed improvement.
+
+5. Documentation and model selection (source cells 16–30). Keep the README’s model list aligned with the custom neural network, TabPFN and hybrid stack. Document the split, threshold rule and run instructions. A separate validation procedure for choosing the final refitted app threshold would make deployment easier to explain.
+
+3. Reflection and recommendation
+
+Review approach. I followed preprocessing, fold construction, training and model comparison. The real CSV split audit and fictional probability tests helped isolate the threshold issue without training the medical models.
+
+Limitations. The original trained prediction arrays, app source and a live deployment were not available. Updated real model scores have not been generated. The split audit reconstructs the documented recipe rather than checking cached fold files.
+
+Improving the process. Attach short cell-specific comments to the relevant pull request, include a small reproducible test and ask the authors to rerun the final comparison. Verify the input rules, trusted checkpoints and dependency versions.
+
+Recommendation. The project is a useful educational prototype. Improve the threshold evaluation and error summary before relying on the final comparison. Keep the app feedback as practical follow-up checks.
+
+GitHub review link: add the exact posted review or pull request URL.
+Review completion: obtain Team 13 Code Review Manager confirmation.
